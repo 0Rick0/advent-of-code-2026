@@ -1,4 +1,5 @@
 from AStarSolver import AStarSolver, Maze, Cardinal
+from PAStarSolver import PAStarSolver, Point
 
 SINGLE_MAZE = ''']
 #######
@@ -88,9 +89,9 @@ def split_grid(grid: list[list[str]]) -> list[list[list[str]]]:
         for s, (start, end) in enumerate(slices):
             grids[s].append(row[start:end])
 
-    for grid in grids:
-        for row in grid:
-            print(''.join(row))
+    # for grid in grids:
+    #     for row in grid:
+    #         print(''.join(row))
     return grids
 
 
@@ -124,15 +125,22 @@ def test():
     assert len(route) == len(SINGLE_MAZE_ANSWER)
     assert route == SINGLE_MAZE_ANSWER
 
-def calculate_moves(mazes: str) -> int:
+def calculate_moves(mazes: str, paralled: bool = False) -> int:
     maze_blocks = mazes.split('\n\n')
     move_count = 1
-    for maze_block in maze_blocks:
+    for idx, maze_block in enumerate(maze_blocks):
         grid = [[c for c in l] for l in maze_block.split('\n')]
         moves_in_grid = 0
-        for sub_grid in split_grid(grid):
-            route = solve_maze(sub_grid)
-            moves_in_grid += len(route)
+        if paralled:
+            start = find_in_grid(grid, '@')
+            end = find_in_grid(grid, 'S')
+            path = PAStarSolver(split_grid(grid), Point(*start), Point(*end)).solve()
+            moves_in_grid = len(path)
+        else:
+            for sub_grid in split_grid(grid):
+                route = solve_maze(sub_grid)
+                moves_in_grid += len(route)
+        print(f'Grid {idx} moves: {moves_in_grid}')
         move_count *= moves_in_grid
     return move_count
 
@@ -150,6 +158,12 @@ def main():
     with open('input.txt', 'r') as f:
         input_mazes = f.read()
         print(calculate_moves(input_mazes))
+
+    assert calculate_moves(FULL_SAMPLE, True) == 21 * 16 * 34
+
+    # with open('input.txt', 'r') as f:
+    #     input_mazes = f.read()
+    #     print(calculate_moves(input_mazes, True))
 
 
 if __name__ == '__main__':
