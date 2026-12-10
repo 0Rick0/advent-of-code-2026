@@ -25,6 +25,34 @@ SAMPLE_MAZE_ANSWERS = (
     'DDDDRRUURRDD',
 )
 
+FULL_SAMPLE = '''\
+###################
+#@#...#@....#@....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+#########################
+#@..#.#@....#@..#.#@....#
+#.###.#.#####.#.#.#####.#
+#.....#.#...#.#.#.#.#...#
+#####.#.#.###.###.#.#.###
+#....S#....S#....S#....S#
+#########################
+
+#########################
+#@..#...#@....#.#@......#
+#.#.#.#.#.#####.#.#.#####
+#.#...#.#.#.....#.#.....#
+#.#######.#.###.#.#####.#
+#...#...#.#...#.#.#...#.#
+#.#.#.###.###.#.#.###.#.#
+#.#....S#.....#S#...#..S#
+#########################\
+'''
+
 CARD_CHAR = {
     Cardinal.EAST: 'R',
     Cardinal.WEST: 'L',
@@ -39,6 +67,7 @@ def find_in_grid(grid: list[list[str]], char: str) -> tuple[int, int]:
             if c == char:
                 return x, y
     raise ValueError('Could not find char in grid')
+
 
 def split_grid(grid: list[list[str]]) -> list[list[list[str]]]:
     # no bots
@@ -64,6 +93,7 @@ def split_grid(grid: list[list[str]]) -> list[list[list[str]]]:
             print(''.join(row))
     return grids
 
+
 def splits(length: int, bots: int) -> list[tuple[int, int]]:
     # #@#...#@....#@....#
     # 0     6    12    18
@@ -72,6 +102,7 @@ def splits(length: int, bots: int) -> list[tuple[int, int]]:
     for i in range(bots):
         slices.append((i * width, (i + 1) * width + 1))
     return slices
+
 
 def solve_maze(grid: list[list[str]]) -> str:
     start = find_in_grid(grid, '@')
@@ -86,11 +117,24 @@ def solve_maze(grid: list[list[str]]) -> str:
     route = ''.join(CARD_CHAR[c] for c in path)
     return route
 
+
 def test():
     grid = [[c for c in l] for l in SINGLE_MAZE.split('\n')]
     route = solve_maze(grid)
     assert len(route) == len(SINGLE_MAZE_ANSWER)
     assert route == SINGLE_MAZE_ANSWER
+
+def calculate_moves(mazes: str) -> int:
+    maze_blocks = mazes.split('\n\n')
+    move_count = 1
+    for maze_block in maze_blocks:
+        grid = [[c for c in l] for l in maze_block.split('\n')]
+        moves_in_grid = 0
+        for sub_grid in split_grid(grid):
+            route = solve_maze(sub_grid)
+            moves_in_grid += len(route)
+        move_count *= moves_in_grid
+    return move_count
 
 
 def main():
@@ -101,9 +145,12 @@ def main():
         solution = solve_maze(sample_maze)
         assert solution == SAMPLE_MAZE_ANSWERS[idx]
 
+    assert calculate_moves(FULL_SAMPLE) == 48384
 
+    with open('input.txt', 'r') as f:
+        input_mazes = f.read()
+        print(calculate_moves(input_mazes))
 
 
 if __name__ == '__main__':
     main()
-
